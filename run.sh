@@ -1,5 +1,12 @@
 docker build -t sandbox_executor:latest ./executor
 docker build -t sandbox_dispatcher:latest ./dispatcher
+docker build -t blob_storage:latest ./blob_storage
+
+docker run -d \
+  --name blob_storage \
+  --rm \
+  -p 127.0.0.1:8081:80 \
+  blob_storage:latest
 
 docker volume create sandbox_volume
 docker run --rm \

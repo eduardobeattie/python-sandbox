@@ -70,6 +70,62 @@
             border-color: #667eea;
         }
 
+        .files-section {
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .files-section h3 {
+            font-size: 16px;
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        .file-input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .file-input-group input {
+            flex: 1;
+            padding: 8px 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        .file-input-group button {
+            padding: 8px 16px;
+            background: #f44336;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .file-input-group button:hover {
+            background: #d32f2f;
+        }
+
+        .add-file-btn {
+            padding: 8px 16px;
+            background: #4caf50;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+
+        .add-file-btn:hover {
+            background: #45a049;
+        }
+
         textarea {
             width: 100%;
             min-height: 200px;
@@ -214,6 +270,12 @@
             <input type="text" id="apiUrl" value="http://127.0.0.1:8080/run" placeholder="http://127.0.0.1:8080/run">
         </div>
 
+        <div class="files-section">
+            <h3>📁 Data Files (Optional)</h3>
+            <div id="fileUrlsContainer"></div>
+            <button class="add-file-btn" onclick="addFileUrl()">+ Add File URL</button>
+        </div>
+
         <textarea id="codeInput" placeholder="# Enter your Python code here
 print('Hello, World!')
 x = 2 + 2
@@ -237,8 +299,7 @@ print(f'2 + 2 = {x}')"></textarea>
                 <button class="example-btn" onclick="loadExample('system_info')">System Info</button>
                 <button class="example-btn" onclick="loadExample('numpy')">Numpy</button>
                 <button class="example-btn" onclick="loadExample('write_file')">Write File</button>
-                <button class="example-btn" onclick="loadExample('gb_array')">1GB Array</button>
-                <button class="example-btn" onclick="loadExample('fork_bomb')">Fork Bomb</button>
+                <button class="example-btn" onclick="loadExample('read_file')">Read Data File</button>
                 <button class="example-btn" onclick="loadExample('network')">Network Test</button>
             </div>
         </div>
@@ -255,13 +316,10 @@ import sys
 import subprocess
 
 print(f"Platform: {platform.system()}")
-
 print(f"Hostname: {socket.gethostname()}")
-
 print(f"Python version: {sys.version}")
 
 packages = subprocess.check_output([sys.executable, "-m", "pip", "list"])
-
 print(f"Installed packages:\\n{packages.decode('utf-8')}")`,
 
             numpy: `import numpy as np
@@ -272,17 +330,22 @@ matrix = np.random.random((3, 3))
 print(matrix)`,
 
             write_file: `with open("new.txt", "w") as f:
-    f.write("Hello, World!")`,
+    f.write("Hello, World!")
+    
+print("File written successfully!")`,
 
-            gb_array: `import numpy as np
+            read_file: `import os
 
-array = np.random.bytes(1024 * 1024 * 1024)  # 1GB
-print(array)`,
-
-            fork_bomb: `import os
-
-for _ in range(100):
-    os.fork()`,
+print("Files in data directory:")
+for filename in os.listdir("data"):
+    print(f"  - {filename}")
+    
+# Read first file if exists
+files = os.listdir("data")
+if files:
+    with open(f"data/{files[0]}", "r") as f:
+        print(f"\\nContent of {files[0]}:")
+        print(f.read())`,
 
             network: `import urllib.request
 
@@ -299,6 +362,40 @@ except Exception as e:
         const clearBtn = document.getElementById('clearBtn');
         const apiUrl = document.getElementById('apiUrl');
         const status = document.getElementById('status');
+        const fileUrlsContainer = document.getElementById('fileUrlsContainer');
+
+        let fileUrlCount = 0;
+
+        function addFileUrl() {
+            const id = fileUrlCount++;
+            const div = document.createElement('div');
+            div.className = 'file-input-group';
+            div.id = `file-url-${id}`;
+            div.innerHTML = `
+                <input type="text" placeholder="https://example.com/data.csv" data-file-url="${id}">
+                <button onclick="removeFileUrl(${id})">Remove</button>
+            `;
+            fileUrlsContainer.appendChild(div);
+        }
+
+        function removeFileUrl(id) {
+            const element = document.getElementById(`file-url-${id}`);
+            if (element) {
+                element.remove();
+            }
+        }
+
+        function getFileUrls() {
+            const inputs = document.querySelectorAll('[data-file-url]');
+            const urls = [];
+            inputs.forEach(input => {
+                const url = input.value.trim();
+                if (url) {
+                    urls.push(url);
+                }
+            });
+            return urls;
+        }
 
         function loadExample(name) {
             codeInput.value = examples[name];
@@ -319,12 +416,21 @@ except Exception as e:
             const startTime = Date.now();
 
             try {
+                const payload = {
+                    script: code
+                };
+
+                const fileUrls = getFileUrls();
+                if (fileUrls.length > 0) {
+                    payload.files = fileUrls;
+                }
+
                 const response = await fetch(apiUrl.value, {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
                     },
-                    body: JSON.stringify({ script: code })
+                    body: JSON.stringify(payload)
                 });
 
                 const duration = Date.now() - startTime;

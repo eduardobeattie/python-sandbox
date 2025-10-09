@@ -22,10 +22,26 @@ def index():
 
 @app.route("/run", methods=["POST"])
 def run_script():
-    script = request.get_json()["script"]
+    request_json = request.get_json()
+    script = request_json["script"]
     with open("/tasks/1/script.py", "w") as f:
         f.write(script)
+
+    files = request_json.get("files", [])
+
+    if files:
+        os.mkdir("/tasks/1/data")
+
+    for url in files:
+        filename = url.split("/")[-1]
+        with requests.get(url, stream=True) as r:
+            r.raise_for_status()
+            with open(f"/tasks/1/data/{filename}", "wb+") as f:
+                for chunk in r.iter_content(chunk_size=8192):
+                    f.write(chunk)
+
     r = requests.get("http://sandbox_executor_1:80", timeout=60)
+
     clean_directory("/tasks/1")
     return jsonify({"output": r.text})
 
