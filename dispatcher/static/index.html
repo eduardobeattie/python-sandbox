@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Python Sandbox Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 900px;
+            width: 100%;
+            padding: 30px;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 25px;
+            font-size: 14px;
+        }
+
+        .settings {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            align-items: center;
+        }
+
+        .settings label {
+            font-size: 14px;
+            color: #555;
+            font-weight: 500;
+        }
+
+        .settings input {
+            flex: 1;
+            padding: 8px 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: border-color 0.2s;
+        }
+
+        .settings input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 200px;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-family: 'Monaco', 'Menlo', 'Consolas', monospace;
+            font-size: 14px;
+            resize: vertical;
+            margin-bottom: 15px;
+            transition: border-color 0.2s;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            flex: 1;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-primary:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: #f5f5f5;
+            color: #666;
+        }
+
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+
+        .output {
+            background: #1e1e1e;
+            color: #ffffff;
+            border-radius: 8px;
+            padding: 15px;
+            min-height: 150px;
+            margin-bottom: 15px;
+            font-family: 'Monaco', 'Menlo', 'Consolas', monospace;
+            font-size: 13px;
+            overflow-x: auto;
+        }
+
+        .output-success {
+            color: #4caf50;
+        }
+
+        .output-error {
+            color: #f44336;
+        }
+
+        .output-info {
+            color: #2196f3;
+        }
+
+        .output pre {
+            margin: 0;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .examples {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .examples h3 {
+            font-size: 16px;
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        .example-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .example-btn {
+            padding: 8px 12px;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .example-btn:hover {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .status {
+            font-size: 12px;
+            color: #666;
+            text-align: right;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>🐍 Python Sandbox</h1>
+        <p class="subtitle">Execute Python code safely in an isolated environment</p>
+
+        <div class="settings">
+            <label>API URL:</label>
+            <input type="text" id="apiUrl" value="http://127.0.0.1:8080/run" placeholder="http://127.0.0.1:8080/run">
+        </div>
+
+        <textarea id="codeInput" placeholder="# Enter your Python code here
+print('Hello, World!')
+x = 2 + 2
+print(f'2 + 2 = {x}')"></textarea>
+
+        <div class="button-group">
+            <button class="btn-primary" id="runBtn">▶ Run Code</button>
+            <button class="btn-secondary" id="clearBtn">Clear</button>
+        </div>
+
+        <div class="output" id="output">
+            <div class="output-info">Output will appear here...</div>
+        </div>
+
+        <div class="status" id="status"></div>
+
+        <div class="examples">
+            <h3>📝 Quick Examples</h3>
+            <div class="example-buttons">
+                <button class="example-btn" onclick="loadExample('hello')">Hello World</button>
+                <button class="example-btn" onclick="loadExample('system_info')">System Info</button>
+                <button class="example-btn" onclick="loadExample('numpy')">Numpy</button>
+                <button class="example-btn" onclick="loadExample('write_file')">Write File</button>
+                <button class="example-btn" onclick="loadExample('gb_array')">1GB Array</button>
+                <button class="example-btn" onclick="loadExample('fork_bomb')">Fork Bomb</button>
+                <button class="example-btn" onclick="loadExample('network')">Network Test</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const examples = {
+            hello: `print("Hello, World!")
+print("Welcome to Python Sandbox!")`,
+
+            system_info: `import platform
+import socket
+import sys
+import subprocess
+
+print(f"Platform: {platform.system()}")
+
+print(f"Hostname: {socket.gethostname()}")
+
+print(f"Python version: {sys.version}")
+
+packages = subprocess.check_output([sys.executable, "-m", "pip", "list"])
+
+print(f"Installed packages:\\n{packages.decode('utf-8')}")`,
+
+            numpy: `import numpy as np
+
+print(f"Numpy version: {np.__version__}")
+
+matrix = np.random.random((3, 3))
+print(matrix)`,
+
+            write_file: `with open("new.txt", "w") as f:
+    f.write("Hello, World!")`,
+
+            gb_array: `import numpy as np
+
+array = np.random.bytes(1024 * 1024 * 1024)  # 1GB
+print(array)`,
+
+            fork_bomb: `import os
+
+for _ in range(100):
+    os.fork()`,
+
+            network: `import urllib.request
+
+try:
+    response = urllib.request.urlopen('http://google.com', timeout=2)
+    print("Network access: ALLOWED")
+except Exception as e:
+    print(f"Network access: BLOCKED ({type(e).__name__})")`
+        };
+
+        const codeInput = document.getElementById('codeInput');
+        const output = document.getElementById('output');
+        const runBtn = document.getElementById('runBtn');
+        const clearBtn = document.getElementById('clearBtn');
+        const apiUrl = document.getElementById('apiUrl');
+        const status = document.getElementById('status');
+
+        function loadExample(name) {
+            codeInput.value = examples[name];
+        }
+
+        async function runCode() {
+            const code = codeInput.value.trim();
+
+            if (!code) {
+                showOutput('Please enter some code to run.', 'error');
+                return;
+            }
+
+            runBtn.disabled = true;
+            runBtn.textContent = '⏳ Running...';
+            showOutput('Executing code...', 'info');
+
+            const startTime = Date.now();
+
+            try {
+                const response = await fetch(apiUrl.value, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ script: code })
+                });
+
+                const duration = Date.now() - startTime;
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+
+                const result = await response.json();
+                displayResult(result, duration);
+
+            } catch (error) {
+                showOutput(`Connection error: ${error.message}\n\nMake sure the API is running at ${apiUrl.value}`, 'error');
+                updateStatus(`Error after ${Date.now() - startTime}ms`);
+            } finally {
+                runBtn.disabled = false;
+                runBtn.textContent = '▶ Run Code';
+            }
+        }
+
+        function displayResult(result, duration) {
+            output.innerHTML = `<pre>${escapeHtml(result.output)}</pre>`;
+            updateStatus(`Completed in ${duration}ms`);
+        }
+
+        function showOutput(message, type) {
+            output.innerHTML = `<div class="output-${type}">${escapeHtml(message)}</div>`;
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function updateStatus(text) {
+            status.textContent = text;
+        }
+
+        clearBtn.addEventListener('click', () => {
+            codeInput.value = '';
+            output.innerHTML = '<div class="output-info">Output will appear here...</div>';
+            status.textContent = '';
+        });
+
+        runBtn.addEventListener('click', runCode);
+
+        // Allow Ctrl+Enter to run
+        codeInput.addEventListener('keydown', (e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                e.preventDefault();
+                runCode();
+            }
+        });
+    </script>
+</body>
+
+</html>
