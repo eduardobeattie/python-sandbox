@@ -30,7 +30,10 @@ def run_script():
     files = request_json.get("files", [])
 
     if files:
-        os.mkdir("/tasks/1/data")
+        try:
+            os.mkdir("/tasks/1/data")
+        except FileExistsError:
+            clean_directory("/tasks/1/data")
 
     for url in files:
         filename = url.split("/")[-1]

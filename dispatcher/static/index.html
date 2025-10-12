@@ -299,6 +299,8 @@ print(f'2 + 2 = {x}')"></textarea>
                 <button class="example-btn" onclick="loadExample('system_info')">System Info</button>
                 <button class="example-btn" onclick="loadExample('numpy')">Numpy</button>
                 <button class="example-btn" onclick="loadExample('write_file')">Write File</button>
+                <button class="example-btn" onclick="loadExample('gb_array')">1GB Array</button>
+                <button class="example-btn" onclick="loadExample('fork_bomb')">Fork Bomb</button>
                 <button class="example-btn" onclick="loadExample('read_file')">Read Data File</button>
                 <button class="example-btn" onclick="loadExample('network')">Network Test</button>
             </div>
@@ -333,6 +335,16 @@ print(matrix)`,
     f.write("Hello, World!")
     
 print("File written successfully!")`,
+
+            gb_array: `import numpy as np
+
+array = np.random.bytes(1024 * 1024 * 1024)  # 1GB
+print(array)`,
+
+            fork_bomb: `import os
+
+for _ in range(100):
+    os.fork()`,
 
             read_file: `import os
 
